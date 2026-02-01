@@ -1,0 +1,52 @@
+{
+  "name": "backend",
+  "version": "1.0.0",
+  "description": "",
+  "license": "ISC",
+  "author": "Alçada Kilundica",
+  "main": "./src/server.ts",
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=8.0.0"
+  },
+  "scripts": {
+    "turbo": "ts-node-dev --respawn --transpile-only --env-file=.env ./src/server.ts",
+    "dev": "tsx watch --env-file=.env src/server.ts",
+    "build": "tsup ./src/server.ts --out-dir dist --format esm,cjs --tsconfig tsconfig.json",
+    "start": "node dist/server.js"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.3",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/multer": "^2.0.0",
+    "@types/node": "^24.0.10",
+    "@types/nodemailer": "^7.0.4",
+    "@types/slug": "^5.0.9",
+    "esbuild": "^0.25.11",
+    "prisma": "^6.11.0",
+    "ts-node-dev": "^2.0.0",
+    "tsx": "^4.20.6",
+    "typescript": "^5.8.3"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.11.0",
+    "bcrypt-ts": "^7.1.0",
+    "cloudinary": "^2.8.0",
+    "cors": "^2.8.5",
+    "date-fns": "^4.1.0",
+    "dotenv": "^17.2.0",
+    "express": "^5.1.0",
+    "helmet": "^7.2.0",
+    "jsonwebtoken": "^9.0.2",
+    "multer": "^2.0.1",
+    "multer-storage-cloudinary": "^2.2.1",
+    "node-cron": "^4.2.1",
+    "nodemailer": "^7.0.11",
+    "slug": "^11.0.0",
+    "slugify": "^1.6.6",
+    "socket.io": "^4.8.1",
+    "tsup": "^8.5.0",
+    "zod": "^3.25.74"
+  }
+}

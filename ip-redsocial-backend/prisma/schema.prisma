@@ -1,0 +1,164 @@
+generator client {
+  provider = "prisma-client-js"
+  //output = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  slug     String  @id
+  email    String  @unique
+  password String
+  name     String
+  avatar   String  @default("default.jpg")
+  cover    String  @default("default.jpg")
+  bio      String?
+  link     String?
+
+  Tweets    Tweet[]
+  likes     Tweetlike[]
+  messages  Message[]   @relation("UserMessages")
+  chatUsers ChatUser[]
+
+  followers follow[] @relation("followers")
+  following follow[] @relation("following")
+
+  stories               Story[]
+  viewstories           Viewstory[]
+  // ✅ Relacionamentos de notificações
+  receivedNotifications Notification[] @relation("UserNotifications") // Recebeu notificações
+  sentNotifications     Notification[] @relation("NotificationSender") // Enviou notificações
+}
+
+model Tweet {
+  id           Int            @id @default(autoincrement())
+  userSlug     String
+  body         String
+  image        String?
+  createdAT    DateTime       @default(now())
+  answerOf     Int            @default(0)
+  user         User           @relation(fields: [userSlug], references: [slug], onDelete: Cascade)
+  likes        Tweetlike[]
+  Notification Notification[]
+
+  @@index([userSlug])
+}
+
+model Tweetlike {
+  id       Int    @id @default(autoincrement())
+  userSlug String
+  tweetId  Int
+  user     User   @relation(fields: [userSlug], references: [slug], onDelete: Cascade)
+  tweet    Tweet  @relation(fields: [tweetId], references: [id], onDelete: Cascade)
+
+  @@unique([userSlug, tweetId])
+  @@index([tweetId])
+}
+
+model Story {
+  id          String      @id @default(cuid())
+  userSlug    String
+
+  image       String?
+  textBody    String?
+  caption     String?
+
+  createdAt   DateTime    @default(now())
+  validUntil  DateTime
+  
+  user        User        @relation(fields: [userSlug], references: [slug], onDelete: Cascade)
+  viewstories Viewstory[]
+
+  @@index([userSlug])
+}
+
+model Viewstory {
+  id Int @id @default(autoincrement())
+
+  userSlug String
+  storyId  String
+
+  user  User  @relation(fields: [userSlug], references: [slug], onDelete: Cascade, onUpdate: Cascade)
+  story Story @relation(fields: [storyId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@unique([userSlug, storyId])
+  @@index([storyId])
+}
+
+model follow {
+  id Int @id @default(autoincrement())
+
+  user1Slug String
+  user2Slug String
+
+  user1 User @relation("following", fields: [user1Slug], references: [slug], onDelete: Cascade)
+  user2 User @relation("followers", fields: [user2Slug], references: [slug], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@unique([user1Slug, user2Slug])
+  @@index([user1Slug])
+  @@index([user2Slug])
+}
+
+model trend {
+  id       Int      @id @default(autoincrement())
+  hashtag  String
+  counter  Int      @default(1)
+  updateAt DateTime @default(now())
+}
+
+model Chat {
+  id        String     @id @default(uuid())
+  name      String?
+  chatUsers ChatUser[]
+  messages  Message[]
+  createdAt DateTime   @default(now())
+}
+
+model ChatUser {
+  id       String @id @default(uuid())
+  user     User   @relation(fields: [userSlug], references: [slug], onDelete: Cascade)
+  userSlug String
+  chat     Chat   @relation(fields: [chatId], references: [id], onDelete: Cascade)
+  chatId   String
+
+  @@index([userSlug])
+  @@index([chatId])
+}
+
+model Message {
+  id           String         @id @default(uuid())
+  chat         Chat           @relation(fields: [chatId], references: [id], onDelete: Cascade)
+  chatId       String
+  sender       User           @relation("UserMessages", fields: [senderId], references: [slug], onDelete: Cascade)
+  senderId     String
+  content      String
+  createdAt    DateTime       @default(now())
+  Notification Notification[]
+
+  @@index([chatId])
+  @@index([senderId])
+}
+
+model Notification {
+  id         String   @id @default(uuid())
+  userSlug   String // Quem recebe
+  senderSlug String? // Quem gerou
+  tweetId    Int? // Ex: notificação vinda de um tweet
+  messageId  String? // Ex: notificação de chat
+  type       String // "like", "comment", "follow", "message"
+  isRead     Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  user    User     @relation("UserNotifications", fields: [userSlug], references: [slug], onDelete: Cascade)
+  sender  User?    @relation("NotificationSender", fields: [senderSlug], references: [slug], onDelete: Cascade)
+  tweet   Tweet?   @relation(fields: [tweetId], references: [id], onDelete: Cascade)
+  message Message? @relation(fields: [messageId], references: [id], onDelete: Cascade)
+
+  @@index([userSlug])
+  @@index([senderSlug])
+}

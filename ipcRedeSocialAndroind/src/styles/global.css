@@ -1,0 +1,9 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Define fonte padrão para o app todo */
+body, * {
+  font-family: 'Poppins-Regular';
+  background-color: white;
+}
